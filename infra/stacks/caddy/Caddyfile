@@ -1,0 +1,30 @@
+# Caddyfile — the routing rules ("which request goes to which service").
+#
+# Adding a service later = add a block here. That's the whole point of Caddy:
+# future routing changes are edits to THIS file, never structural changes.
+#
+# The hostname below MUST match this node's Tailscale name exactly.
+# This node is "gateway" on tailnet "taildbf97c.ts.net" -> gateway.taildbf97c.ts.net
+# Caddy auto-fetches a trusted cert for *.ts.net names from the local tailscaled.
+
+gateway.taildbf97c.ts.net {
+	# EnvHaven IDE. Caddy shares the tailscale node's network namespace, so to
+	# reach a service published on the Unraid HOST we use the host's LAN IP,
+	# NOT localhost (localhost here = the gateway node itself).
+	reverse_proxy http://192.168.1.36:8443
+}
+
+# --- FUTURE SERVICES (examples — uncomment/add when they exist) ---
+#
+# Option A: path-based on the same hostname
+#   gateway.taildbf97c.ts.net {
+#       handle_path /envhaven/* { reverse_proxy http://192.168.1.36:8443 }
+#       handle_path /plex/*     { reverse_proxy http://192.168.1.36:32400 }
+#   }
+#   (note: some apps dislike running under a sub-path; subdomains are cleaner)
+#
+# Option B: separate Tailscale node names per service (cleanest), e.g. a
+#   "media" node -> media.taildbf97c.ts.net { reverse_proxy http://192.168.1.36:32400 }
+#
+# Option C (later, with a real domain): plex.yourdomain.com { reverse_proxy ... }
+#   using DNS-01 certs — no public exposure needed.

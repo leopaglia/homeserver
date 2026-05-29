@@ -1,25 +1,31 @@
-# EnvHaven — the Builder dev environment.
-# Example stack demonstrating the repo conventions (pool paths, PUID/PGID, restart policy).
-# Deploy = human applies this via Compose Manager / terminal. Agents do NOT run this.
+# EnvHaven Docker Compose Configuration
+#
+# Quick Start:
+#   1. Copy .env.example to .env: cp .env.example .env
+#   2. Edit .env with your values (passwords, API keys)
+#   3. Run: docker compose up -d
+#
+# For full configuration options, see: docs/configuration.md
 
 services:
   envhaven:
     image: ghcr.io/envhaven/envhaven:latest
     container_name: envhaven
     restart: unless-stopped
+    ports:
+      - "8443:8443"   # code-server web UI
+      - "2222:22"     # SSH access
+      # Optional: Uncomment for dev server ports (bind to localhost for security)
+      # - "127.0.0.1:3000:3000"   # Common app dev port (Next.js, etc.)
+      # - "127.0.0.1:5173:5173"   # Vite dev server
+      # - "127.0.0.1:8080:8080"   # Alternative app port
+    volumes:
+      - /mnt/cache/appdata/envhaven:/config
+      # Optional: Mount local project directory
+      # - ./my-project:/config/workspace/my-project
     environment:
       - PUID=99
       - PGID=100
       - TZ=America/Montevideo
-      # Secrets come from .env (gitignored). See .env.example.
-      - PASSWORD=${ENVHAVEN_PASSWORD}
-      - SUDO_PASSWORD=${ENVHAVEN_SUDO_PASSWORD}
-    volumes:
-      # /config holds editor settings, SSH keys, workspace — persistent on the pool.
-      - /mnt/cache/appdata/envhaven:/config
-      # Project repos live on the pool and are mounted in for editing.
-      - /mnt/cache/dev:/config/workspace/dev
-    ports:
-      - "8443:8443"   # browser IDE (HTTP behind Tailscale serve — see runbook)
-      - "2222:22"     # SSH (LAN/tailnet only — never forward to internet)
-    # NOTE: deliberately NO docker.sock mount. Builder agents must not control the host.
+    env_file:
+      - .env

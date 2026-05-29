@@ -20,3 +20,13 @@ data/
 node_modules/
 __pycache__/
 .venv/
+
+# Compose Manager (Unraid plugin) generated metadata — not IaC
+has_build
+name
+started_at
+autostart
+last_cmd.log
+last_result.json
+compose.override.yaml
+docker-compose.override.yml

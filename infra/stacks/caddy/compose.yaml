@@ -1,0 +1,31 @@
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: gateway-tailscale
+    hostname: gateway
+    restart: unless-stopped
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_AUTH_ONCE=true
+      - TS_SOCKET=/var/run/tailscale/tailscaled.sock
+    volumes:
+      - /mnt/cache/appdata/gateway/tailscale:/var/lib/tailscale
+      - ts-sock:/var/run/tailscale
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: gateway-caddy
+    restart: unless-stopped
+    network_mode: service:tailscale
+    depends_on:
+      - tailscale
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /mnt/cache/appdata/gateway/caddy/data:/data
+      - /mnt/cache/appdata/gateway/caddy/config:/config
+      - ts-sock:/var/run/tailscale
+
+volumes:
+  ts-sock:
