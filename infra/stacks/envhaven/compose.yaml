@@ -21,8 +21,7 @@ services:
       # - "127.0.0.1:8080:8080"   # Alternative app port
     volumes:
       - /mnt/cache/appdata/envhaven:/config
-      # Optional: Mount local project directory
-      # - ./my-project:/config/workspace/my-project
+      - /mnt/cache/dev:/config/workspace
     environment:
       - PUID=99
       - PGID=100
