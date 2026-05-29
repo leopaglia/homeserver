@@ -1,0 +1,25 @@
+# EnvHaven — the Builder dev environment.
+# Example stack demonstrating the repo conventions (pool paths, PUID/PGID, restart policy).
+# Deploy = human applies this via Compose Manager / terminal. Agents do NOT run this.
+
+services:
+  envhaven:
+    image: ghcr.io/envhaven/envhaven:latest
+    container_name: envhaven
+    restart: unless-stopped
+    environment:
+      - PUID=99
+      - PGID=100
+      - TZ=America/Montevideo
+      # Secrets come from .env (gitignored). See .env.example.
+      - PASSWORD=${ENVHAVEN_PASSWORD}
+      - SUDO_PASSWORD=${ENVHAVEN_SUDO_PASSWORD}
+    volumes:
+      # /config holds editor settings, SSH keys, workspace — persistent on the pool.
+      - /mnt/cache/appdata/envhaven:/config
+      # Project repos live on the pool and are mounted in for editing.
+      - /mnt/cache/dev:/config/workspace/dev
+    ports:
+      - "8443:8443"   # browser IDE (HTTP behind Tailscale serve — see runbook)
+      - "2222:22"     # SSH (LAN/tailnet only — never forward to internet)
+    # NOTE: deliberately NO docker.sock mount. Builder agents must not control the host.

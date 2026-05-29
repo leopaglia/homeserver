@@ -1,0 +1,22 @@
+# Secrets — NEVER commit these
+.env
+*.env
+!*.env.example
+**/secrets/
+*.key
+*.pem
+id_ed25519
+id_rsa
+
+# Runtime data — restored from backup, not git
+appdata/
+data/
+*.db
+*.sqlite
+
+# Editor / OS noise
+.DS_Store
+.vscode/
+node_modules/
+__pycache__/
+.venv/
